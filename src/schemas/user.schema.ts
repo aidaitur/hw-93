@@ -5,7 +5,7 @@ import { nanoid } from 'nanoid';
 
 const SALT_WORK_FACTOR = 10;
 
-interface UserMethods {
+export interface UserMethods {
     checkPassword(password: string): Promise<boolean>;
     generateToken(): void;
 }
