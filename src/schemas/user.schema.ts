@@ -41,10 +41,15 @@ UserSchema.methods.checkPassword = function (this: UserDocument, password: strin
 };
 
 UserSchema.pre<UserDocument>('save', async function () {
-    if (!this.isModified('password')) return;
+    if (this.isModified('password')) {
+        const salt = await bcrypt.genSalt(SALT_WORK_FACTOR);
+        this.password = await bcrypt.hash(this.password, salt);
+    }
 
-    const salt = await bcrypt.genSalt(SALT_WORK_FACTOR);
-    this.password = await bcrypt.hash(this.password, salt);
+    if (!this.token) {
+        this.token = nanoid();
+    }
+
 });
 UserSchema.set('toJSON', {
     transform: (_doc, ret: Partial<User>) => {
